@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ULTRON AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b14;color:#00eaff;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{padding:22px;font-size:30px;font-weight:bold;
+ letter-spacing:5px;text-shadow:0 0 15px #00eaff}
+.circle{
+ width:190px;height:190px;border:3px solid #00eaff;
+ border-radius:50%;margin:35px auto;
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:0 0 25px #00eaff,inset 0 0 25px #00eaff;
+ font-size:65px;
+}
+#status{color:#8cefff;margin:20px}
+#chat{
+ height:270px;overflow-y:auto;margin:15px;
+ padding:12px;border:1px solid #087e9a;
+ border-radius:12px;text-align:left;
+}
+.msg{padding:10px;margin:8px 0;border-radius:8px;
+ background:#102434;color:white;overflow-wrap:anywhere}
+.user{border-left:3px solid #00eaff}
+.bot{border-left:3px solid #00ff91}
+.controls{display:flex;gap:8px;padding:12px}
+input{
+ flex:1;min-width:0;padding:13px;
+ border-radius:8px;border:1px solid #00eaff;
+ background:#101e2b;color:white;font-size:16px;
+}
+button{
+ padding:13px;border:0;border-radius:8px;
+ background:#00c9e8;color:#001018;font-weight:bold;
+}
+#voice{font-size:17px;padding:16px 30px;border-radius:30px}
+footer{padding:20px;color:#668b9b;font-size:12px}
+</style>
+</head>
+
+<body>
+
+<header>ULTRON AI</header>
+
+<div class="circle">U</div>
+
+<div id="status">SYSTEM ONLINE</div>
+
+<button id="voice" onclick="listen()">🎙 SPEAK TO ULTRON</button>
+
+<div id="chat">
+<div class="msg bot">ULTRON: Hello! I am online. How can I help you?</div>
+</div>
+
+<div class="controls">
+<input id="message" placeholder="Message ULTRON...">
+<button onclick="send()">SEND</button>
+</div>
+
+<footer>ULTRON AI | XR DARKEN</footer>
+
+<script>
+const statusText=document.getElementById("status");
+const chat=document.getElementById("chat");
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function speak(text){
+ if(!("speechSynthesis" in window)){
+ statusText.textContent="VOICE NOT SUPPORTED";
+ return;
+ }
+ speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang="en-IN";
+ speech.rate=1;
+ speech.pitch=0.9;
+ speechSynthesis.speak(speech);
+}
+
+function reply(text){
+ addMessage("ULTRON: "+text,"bot");
+ speak(text);
+}
+
+function processCommand(text){
+ const q=text.toLowerCase().trim();
+
+ if(q.includes("hello")||q.includes("hi")||q.includes("hey")){
+ reply("Hello! I am ULTRON. I am ready.");
+ }
+ else if(q.includes("your name")||q.includes("who are you")){
+ reply("I am ULTRON, your personal voice assistant.");
+ }
+ else if(q.includes("time")){
+ reply("The time is "+new Date().toLocaleTimeString());
+ }
+ else if(q.includes("date")){
+ reply("Today's date is "+new Date().toLocaleDateString());
+ }
+ else if(q.includes("xr darken")||q.includes("youtube")){
+ reply("XR DARKEN mode activated. Let's work on your gaming channel!");
+ }
+ else if(q.includes("how are you")){
+ reply("All systems are running. I am ready to help you.");
+ }
+ else if(q.includes("thank")){
+ reply("You are welcome. ULTRON is always ready.");
+ }
+ else if(q.includes("stop")){
+ speechSynthesis.cancel();
+ reply("Voice stopped.");
+ }
+ else{
+ reply("I heard you. I am still learning. More AI features will be added soon.");
+ }
+}
+
+function send(){
+ const input=document.getElementById("message");
+ const text=input.value.trim();
+ if(!text)return;
+ addMessage("YOU: "+text,"user");
+ input.value="";
+ processCommand(text);
+}
+
+document.getElementById("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+
+function listen(){
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+ if(!Recognition){
+ statusText.textContent="VOICE NOT SUPPORTED IN THIS BROWSER";
+ return;
+ }
+
+ const recognition=new Recognition();
+ recognition.lang="en-IN";
+ recognition.interimResults=false;
+ recognition.continuous=false;
+
+ recognition.onstart=()=>{
+ statusText.textContent="ULTRON IS LISTENING...";
+ };
+
+ recognition.onresult=e=>{
+ const text=e.results[0][0].transcript;
+ addMessage("YOU: "+text,"user");
+ processCommand(text);
+ };
+
+ recognition.onerror=e=>{
+ statusText.textContent="MIC ERROR: "+e.error;
+ };
+
+ recognition.onend=()=>{
+ if(statusText.textContent==="ULTRON IS LISTENING...")
+ statusText.textContent="SYSTEM ONLINE";
+ };
+
+ recognition.start();
+}
+</script>
+
+</body>
+</html>
